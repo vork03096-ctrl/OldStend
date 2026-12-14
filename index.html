@@ -1,0 +1,181 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Arena 5v5</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#10151c;color:#e8eef5;font:600 15px/1.3 "Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none}
+canvas#c{position:fixed;inset:0}
+.hid{display:none!important}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;background:linear-gradient(#10151ccc,#10151cf2);z-index:5}
+#tabs{display:flex;background:#0b0f14}#tabs button{flex:1;padding:14px 2px;background:none;border:0;color:#8a97a6;font:inherit;font-size:13px}
+#tabs button.on{color:#fff;background:#1c2530;box-shadow:inset 0 -3px #ffb020}
+.pane{flex:1;overflow:auto;padding:18px;max-width:640px;width:100%;margin:0 auto;touch-action:pan-y}
+input{width:100%;padding:14px;font:inherit;background:#0b0f14;border:1px solid #2a3644;color:#fff;border-radius:6px;margin-bottom:12px}
+.big{display:block;width:100%;padding:16px;margin-bottom:10px;border:0;border-radius:6px;font:inherit;font-size:17px;background:#2a3644;color:#fff}
+.big.go{background:#ffb020;color:#1a1200}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:#1c2530;border-radius:4px;overflow:hidden}
+.card i{display:block;height:64px;background:#2a3644}.card b{display:block;padding:6px 8px;font-size:14px}.card span{display:block;padding:4px 8px 8px;color:#8a97a6;font-size:13px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2}
+#hud button,#buy{pointer-events:auto}
+#score{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;background:#0b0f14b0;border-radius:4px;overflow:hidden;font-size:20px}
+#score div{padding:6px 14px}#sT{color:#ffb020}#sCT{color:#4aa3ff}#tm{background:#ffffff18;min-width:70px;text-align:center}
+#mm{position:absolute;top:8px;left:8px;width:110px;height:110px;border-radius:50%;background:#0b0f14b0;border:2px solid #ffffff30}
+#money{position:absolute;left:10px;top:130px;color:#ffb020;font-size:20px}
+#feed{position:absolute;left:10px;bottom:110px;font-size:13px;max-width:45vw}
+#feed div{background:#0b0f14b0;padding:3px 8px;margin-top:3px;border-radius:3px}
+#bot{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;background:#0b0f14b8;font-size:26px;border-radius:6px 6px 0 0}
+#bot div{padding:6px 18px}
+#msg{position:absolute;top:30%;width:100%;text-align:center;font-size:20px;text-shadow:0 2px 6px #000}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff9;border-radius:50%}
+#pg{position:absolute;left:50%;top:58%;width:160px;margin-left:-80px;height:8px;background:#0008;display:none}#bar{height:100%;background:#ffb020;width:0}
+.b{position:absolute;border-radius:50%;border:2px solid #fff6;background:#ffffff22;color:#fff;font:inherit;display:flex;align-items:center;justify-content:center}
+#fire{right:26px;bottom:50px;width:96px;height:96px;font-size:16px;background:#ffb02055}
+#rl{right:140px;bottom:44px;width:62px;height:62px;font-size:13px}#use{right:40px;bottom:166px;width:68px;height:68px;font-size:13px}
+#buy{position:absolute;right:10px;top:10px;padding:10px 16px;background:#0b0f14b0;border:1px solid #fff4;color:#fff;font:inherit;border-radius:4px}
+#shop{position:absolute;right:10px;top:56px;display:none;pointer-events:auto;background:#0b0f14ee;border-radius:6px;padding:8px}
+#shop button{display:block;width:210px;margin:4px 0;padding:12px;text-align:left;background:#1c2530;border:0;color:#fff;font:inherit;border-radius:4px}
+#joy{position:absolute;width:100px;height:100px;border-radius:50%;border:2px solid #fff4;margin:-50px 0 0 -50px;display:none}
+#joy i{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:#fff6}
+#auth{position:fixed;inset:0;z-index:9;background:#10151cf5;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+#top{display:flex;justify-content:space-between;padding:12px 16px;background:#0b0f14;color:#ffb020}#note{padding:4px 16px;color:#ffb020;min-height:26px}
+.card .big{margin:0;border-radius:0;padding:10px;font-size:14px}select{width:100%;padding:14px;margin-bottom:10px;background:#0b0f14;color:#fff;border:1px solid #2a3644;border-radius:6px;font:inherit}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="auth"><h2>Arena 5v5</h2><input id="al" placeholder="Логин" maxlength="16" autocomplete="username"><input id="ap" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+ <button class="big go" id="lg">Войти</button><button class="big" id="rg">Создать аккаунт</button><div id="aerr" style="color:#ff6b6b"></div></div>
+<div id="menu"><div id="top"></div><div id="note"></div>
+ <div id="tabs"><button class="on" data-t="p1">Играть</button><button data-t="p4">Магазин</button><button data-t="p3">Скины</button><button data-t="p2">Рейтинг</button><button data-t="p5" id="tAdm" class="hid">Админ</button></div>
+ <div class="pane" id="p1"><h2 style="margin:6px 0 14px">Arena 5v5</h2>
+  
+  <button class="big go" id="rk">Соревновательный матч</button>
+  <button class="big" id="qk">Быстрый бой</button>
+  <p style="color:#8a97a6">Бомба: T ставит её на точке A или B, CT обезвреживает. Матч до 7 побед.</p></div>
+ <div class="pane hid" id="p2"><div id="lbl">Загрузка…</div></div>
+ <div class="pane hid" id="p3"><div class="cards" id="inv"></div></div>
+ <div class="pane hid" id="p4"><div class="cards" id="sk"></div></div>
+ <div class="pane hid" id="p5"><input id="adl" placeholder="Логин игрока"><input id="adg" type="number" placeholder="Голда (минус — списать)"><button class="big go" id="ag">Выдать голду</button>
+  <select id="ads"></select><button class="big" id="as">Выдать скин</button><button class="big" id="at">Забрать скин</button></div>
+</div>
+<div id="hud" class="hid">
+ <div id="score"><div id="sT">0</div><div id="tm">0:00</div><div id="sCT">0</div></div>
+ <canvas id="mm" width="110" height="110"></canvas><div id="money">$800</div>
+ <div id="feed"></div><div id="msg"></div><div id="cross"></div><div id="pg"><div id="bar"></div></div>
+ <div id="bot"><div>✚ <span id="hp">100</span></div><div><span id="ammo">12</span></div></div>
+ <button id="buy">Магазин</button><div id="shop"></div>
+ <div id="joy"><i></i></div>
+ <button class="b" id="fire">ОГОНЬ</button><button class="b" id="rl">R</button><button class="b" id="use">БОМБА</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="map.js"></script><script src="skins.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const socket=io();
+const WP={pistol:{n:'P-9 «Искра»',mag:12,rate:300,price:0,c:0x8a8f99,r:'#4aa3ff'},rifle:{n:'K-47 «Янтарь»',mag:30,rate:100,price:2700,c:0x8a5a24,r:'#a64bff'},sniper:{n:'L-96 «Тундра»',mag:5,rate:1200,price:4750,c:0x2f6d4a,r:'#ff4a4a'}};
+/* меню */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hid',p.id!==b.dataset.t));
+ if(b.dataset.t==='p2')socket.emit('lb',r=>$('lbl').innerHTML=r.rows.map((x,i)=>`<div style="padding:8px 0">${i+1}. ${esc(x[0])} — ${x[1]}</div>`).join('')||'Пока пусто. Сыграйте соревновательный матч.')});
+$('shop').innerHTML=Object.entries(WP).filter(e=>e[1].price).map(e=>`<button data-w="${e[0]}">${e[1].n} — $${e[1].price}</button>`).join('');
+const join=m=>{lastMode=m;socket.emit('queue',{mode:m})};
+$('rk').onclick=()=>join('ranked');$('qk').onclick=()=>join('quick');
+/* 3D */
+const S=MAP.size,scene=new THREE.Scene();scene.background=new THREE.Color(0x8fb0cf);scene.fog=new THREE.Fog(0x8fb0cf,25,90);
+const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.05,200);cam.rotation.order='YXZ';scene.add(cam);
+const ren=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);
+addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+scene.add(new THREE.HemisphereLight(0xffffff,0x606060,1));const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(10,20,6);scene.add(sun);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(S*2,S*2),mat(0x5f6258));gr.rotation.x=-Math.PI/2;scene.add(gr);
+const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);scene.add(m);return m};
+MAP.walls.forEach(w=>bx(w.w,w.h,w.d,0xa39a8a,w.x,w.h/2,w.z));
+[[-S-.5,0,1,S*2],[S+.5,0,1,S*2],[0,-S-.5,S*2+2,1],[0,S+.5,S*2+2,1]].forEach(a=>bx(a[2],4,a[3],0x7d756a,a[0],2,a[1]));
+for(const k in MAP.sites){const s=MAP.sites[k],c=new THREE.Mesh(new THREE.CircleGeometry(s.r,32),new THREE.MeshBasicMaterial({color:0xffb020,transparent:true,opacity:.35}));c.rotation.x=-Math.PI/2;c.position.set(s.x,.03,s.z);scene.add(c)}
+const gun=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,.6),mat(0x8a8f99));gun.position.set(.25,-.22,-.5);cam.add(gun);
+const bomb=bx(.5,.3,.5,0xff3030,0,.15,0);bomb.visible=false;
+const mk=t=>{const g=new THREE.Group(),m=mat(t==='T'?0xd9822b:0x2b7bd9),b=new THREE.Mesh(new THREE.BoxGeometry(.8,1.5,.8),m),h=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),m);b.position.y=.75;h.position.y=1.7;g.add(b,h);scene.add(g);return g};
+/* состояние */
+let acc=null,lastMode=null;
+let id=null,inGame=false,st=null,me={hp:100,money:800,weapon:'pistol',alive:false,team:'T',prog:0},ammo=12,reloadEnd=0,lastShot=0,kick=0,lastRound=-1,fire=false,useHeld=false;
+const P={x:0,z:26,yaw:0,pitch:0},mesh={},keys={};
+socket.on('joined',d=>{id=d.id;inGame=true;$('menu').classList.add('hid');$('hud').classList.remove('hid')});
+socket.on('snap',s=>{st=s;const seen={};
+ for(const p of s.pl){if(p.id===id){if(s.ph==='freeze'||Math.hypot(p.x-P.x,p.z-P.z)>3){P.x=p.x;P.z=p.z}continue}
+  seen[p.id]=1;let g=mesh[p.id];if(!g||g.team!==p.team){if(g)scene.remove(g);g=mesh[p.id]=mk(p.team);g.team=p.team;g.position.set(p.x,0,p.z)}
+  g.tx=p.x;g.tz=p.z;g.rotation.y=p.yaw;g.visible=p.alive}
+ for(const k in mesh)if(!seen[k]){scene.remove(mesh[k]);delete mesh[k]}
+ bomb.visible=!!s.bomb;if(s.bomb)bomb.position.set(s.bomb.x,.15,s.bomb.z);
+ if(s.round!==lastRound){lastRound=s.round;ammo=WP[me.weapon].mag;reloadEnd=0}
+ $('sT').textContent=s.sc.T;$('sCT').textContent=s.sc.CT;const sec=Math.ceil(s.left/1000);$('tm').textContent=s.ph==='wait'?'—':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+ if(s.ph==='wait')say('Ожидание игроков…',1200)});
+socket.on('me',m=>{const ch=m.weapon!==me.weapon;if(ch){ammo=WP[m.weapon].mag;reloadEnd=0}
+ if(me.alive&&!m.alive)say('Вы погибли',3000);me=m;if(ch)applyGun();$('hp').textContent=m.hp;$('money').textContent='$'+m.money;$('pg').style.display=m.prog?'block':'none';$('bar').style.width=m.prog*100+'%';
+ $('use').textContent=m.team==='T'?'БОМБА':'РАЗМИН.'});
+socket.on('msg',t=>say(t,2500));socket.on('over',d=>say('Матч окончен. Победа: '+d.win,6000));
+socket.on('kill',k=>{const d=document.createElement('div');d.textContent=k.k+' ▸ '+k.v+(k.h?' ✦':'');$('feed').append(d);setTimeout(()=>d.remove(),5000)});
+socket.on('tracer',t=>{const a=new THREE.Vector3(...t.o).addScaledVector(new THREE.Vector3(...t.d),.8),b=new THREE.Vector3(...t.o).addScaledVector(new THREE.Vector3(...t.d),t.t);
+ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0xffe08a}));scene.add(l);setTimeout(()=>scene.remove(l),70)});
+let mt;function say(t,ms){$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',ms)}
+/* управление */
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR')reload();if(e.code==='KeyE')setUse(1);if(e.code==='KeyB')$('buy').click()});
+addEventListener('keyup',e=>{keys[e.code]=0;if(e.code==='KeyE')setUse(0)});
+const setUse=v=>{if(useHeld!==!!v){useHeld=!!v;socket.emit('use',useHeld)}};
+const cv=$('c');cv.addEventListener('mousedown',()=>{if(!inGame)return;if(document.pointerLockElement!==cv)cv.requestPointerLock&&cv.requestPointerLock();else fire=true});
+addEventListener('mouseup',()=>fire=false);
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv)look(e.movementX*.0025,e.movementY*.0025)});
+const look=(dx,dy)=>{P.yaw-=dx;P.pitch=Math.max(-1.4,Math.min(1.4,P.pitch-dy))};
+const hold=(el,f)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();f(1)});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>f(0)))};
+hold($('fire'),v=>fire=!!v);hold($('use'),setUse);$('rl').onclick=reload;
+$('buy').onclick=()=>{const s=$('shop');s.style.display=s.style.display==='block'?'none':'block'};
+$('shop').onclick=e=>{const w=e.target.dataset&&e.target.dataset.w;if(w)socket.emit('buy',w)};
+const T={},joy=$('joy'),knob=joy.firstChild;let jv={x:0,y:0};
+addEventListener('touchstart',e=>{if(!inGame)return;for(const t of e.changedTouches){if(document.elementFromPoint(t.clientX,t.clientY).closest('button'))continue;
+ if(t.clientX<innerWidth/2){T[t.identifier]={k:'j',x:t.clientX,y:t.clientY};joy.style.cssText='display:block;left:'+t.clientX+'px;top:'+t.clientY+'px'}else T[t.identifier]={k:'l',x:t.clientX,y:t.clientY}}},{passive:false});
+addEventListener('touchmove',e=>{for(const t of e.changedTouches){const s=T[t.identifier];if(!s)continue;
+ if(s.k==='l'){look((t.clientX-s.x)*.005,(t.clientY-s.y)*.005);s.x=t.clientX;s.y=t.clientY}
+ else{let dx=t.clientX-s.x,dy=t.clientY-s.y;const l=Math.hypot(dx,dy),m=Math.min(l,50)/(l||1);dx*=m;dy*=m;jv={x:dx/50,y:dy/50};knob.style.transform=`translate(${dx}px,${dy}px)`}}},{passive:false});
+const tend=e=>{for(const t of e.changedTouches){const s=T[t.identifier];if(s&&s.k==='j'){jv={x:0,y:0};joy.style.display='none';knob.style.transform=''}delete T[t.identifier]}};
+addEventListener('touchend',tend);addEventListener('touchcancel',tend);
+function reload(){if(reloadEnd||ammo>=WP[me.weapon].mag)return;reloadEnd=performance.now()+1500}
+function shoot(){const w=WP[me.weapon],n=performance.now();if(!inGame||!me.alive||!st||st.ph!=='live'||reloadEnd||n-lastShot<w.rate)return;
+ if(ammo<=0){reload();return}lastShot=n;ammo--;const d=new THREE.Vector3();cam.getWorldDirection(d);socket.emit('shoot',{dir:[d.x,d.y,d.z]});kick=me.weapon==='sniper'?.08:.025}
+function step(dt){if(!inGame||!me.alive||!st||st.ph==='freeze'||st.ph==='wait')return;
+ const mx=jv.x+(keys.KeyD?1:0)-(keys.KeyA?1:0),mz=jv.y+(keys.KeyS?1:0)-(keys.KeyW?1:0),l=Math.hypot(mx,mz)||1,k=Math.min(1,l)/l*6*dt,c=Math.cos(P.yaw),s=Math.sin(P.yaw);
+ let nx=P.x+(mx*c+mz*s)*k,nz=P.z+(-mx*s+mz*c)*k;
+ for(const w of MAP.walls){const cx=Math.max(w.x-w.w/2,Math.min(nx,w.x+w.w/2)),cz=Math.max(w.z-w.d/2,Math.min(nz,w.z+w.d/2)),dx=nx-cx,dz=nz-cz,d=Math.hypot(dx,dz);if(d<.4){if(d>1e-4){nx=cx+dx/d*.4;nz=cz+dz/d*.4}else nx+=.4}}
+ P.x=Math.max(-S+1,Math.min(S-1,nx));P.z=Math.max(-S+1,Math.min(S-1,nz))}
+setInterval(()=>{if(inGame)socket.emit('state',{x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch})},50);
+/* миникарта */
+const mc=$('mm').getContext('2d'),K=110/(S*2),mp=(x,z)=>[(x+S)*K,(z+S)*K];
+function drawMap(){mc.clearRect(0,0,110,110);mc.fillStyle='#ffffff55';MAP.walls.forEach(w=>{const[a,b]=mp(w.x-w.w/2,w.z-w.d/2);mc.fillRect(a,b,w.w*K,w.d*K)});
+ mc.fillStyle='#ffb020';mc.font='bold 12px sans-serif';for(const k in MAP.sites){const[a,b]=mp(MAP.sites[k].x,MAP.sites[k].z);mc.fillText(k,a-4,b+4)}
+ if(st){for(const p of st.pl){if(p.team!==me.team||!p.alive)continue;const[a,b]=mp(p.x,p.z);mc.fillStyle=p.id===id?'#fff':(p.team==='T'?'#ffb020':'#4aa3ff');mc.fillRect(a-2,b-2,5,5)}
+  if(st.bomb){const[a,b]=mp(st.bomb.x,st.bomb.z);mc.fillStyle='#f33';mc.fillRect(a-3,b-3,6,6)}}}
+/* аккаунт */
+const note=t=>{$('note').textContent=t;setTimeout(()=>$('note').textContent='',3000)},hex=c=>'#'+c.toString(16).padStart(6,'0');
+$('ads').innerHTML=Object.entries(SKINS).map(([k,s])=>`<option value="${k}">${s.n} (${WP[s.w].n})</option>`).join('');
+const authGo=ev=>socket.emit(ev,{login:$('al').value,pw:$('ap').value},r=>{if(r.err){$('aerr').textContent=r.err;return}localStorage.tok=r.token;setAcc(r.acc)});
+$('lg').onclick=()=>authGo('login');$('rg').onclick=()=>authGo('register');
+function setAcc(a){acc=a;$('auth').classList.add('hid');$('top').innerHTML=`<span>${esc(a.name)} <u id="lo" style="color:#8a97a6">выйти</u></span><span>G ${a.gold} · ELO ${a.elo}</span>`;
+ $('lo').onclick=()=>{localStorage.removeItem('tok');location.reload()};$('tAdm').classList.toggle('hid',!a.admin);renderSkins();applyGun()}
+socket.on('acc',setAcc);
+socket.on('connect',()=>{if(!localStorage.tok)return;socket.emit('resume',{token:localStorage.tok},r=>{if(r.err){localStorage.removeItem('tok');$('auth').classList.remove('hid');return}setAcc(r.acc);if(inGame&&lastMode)socket.emit('queue',{mode:lastMode})})});
+socket.on('disconnect',()=>say('Связь потеряна. Переподключение…',60000));
+function applyGun(){const k=acc&&acc.equip[me.weapon];gun.material.color.setHex(k&&SKINS[k]?SKINS[k].c:WP[me.weapon].c)}
+function renderSkins(){const own=new Set(acc.skins),card=(s,b)=>`<div class="card"><i style="background:${hex(s.c)};border-bottom:4px solid ${s.r}"></i><b>${s.n}</b><span>${WP[s.w].n}</span>${b}</div>`;
+ $('sk').innerHTML=Object.entries(SKINS).map(([k,s])=>card(s,own.has(k)?'<span>В инвентаре</span>':`<button class="big" data-b="${k}">G ${s.price}</button>`)).join('');
+ $('inv').innerHTML=Object.entries(SKINS).filter(e=>own.has(e[0])).map(([k,s])=>card(s,`<button class="big" data-e="${k}" data-w="${s.w}">${acc.equip[s.w]===k?'Снять':'Надеть'}</button>`)).join('')||'<p>Пусто. Скины можно купить в магазине.</p>'}
+const rq=(ev,d)=>socket.emit(ev,d,r=>{if(r.err)note(r.err)});
+$('sk').onclick=e=>{if(e.target.dataset.b)rq('buySkin',e.target.dataset.b)};
+$('inv').onclick=e=>{const d=e.target.dataset;if(d.e)rq('equip',{w:d.w,id:acc.equip[d.w]===d.e?null:d.e})};
+const adm=d=>socket.emit('admin',{login:$('adl').value,...d},r=>note(r.err||'Готово'));
+$('ag').onclick=()=>adm({act:'gold',amount:$('adg').value});$('as').onclick=()=>adm({act:'skin',skin:$('ads').value});$('at').onclick=()=>adm({act:'skin',skin:$('ads').value,take:true});
+/* цикл */
+let last=performance.now();
+(function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.1);last=t;
+ if(reloadEnd&&t>=reloadEnd){reloadEnd=0;ammo=WP[me.weapon].mag}
+ if(fire)shoot();step(dt);kick*=.85;
+ for(const k in mesh){const g=mesh[k];if(g.tx!==undefined){g.position.x+=(g.tx-g.position.x)*Math.min(1,dt*12);g.position.z+=(g.tz-g.position.z)*Math.min(1,dt*12)}}
+ if(inGame){cam.position.set(P.x,1.6,P.z);cam.rotation.set(P.pitch+kick,P.yaw,0);$('ammo').textContent=reloadEnd?'…':ammo+'/'+WP[me.weapon].mag;drawMap()}
+ else{cam.position.set(Math.sin(t/5000)*28,9,Math.cos(t/5000)*28);cam.lookAt(0,0,0)}
+ ren.render(scene,cam)})(last);
+</script></body></html>
